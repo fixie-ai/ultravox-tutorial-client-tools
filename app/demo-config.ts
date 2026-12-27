@@ -1,4 +1,8 @@
+import "server-only";
 import { DemoConfig } from "@/lib/types";
+
+// Where the store is. The server's own time zone is usually UTC.
+const timeZone = "America/Los_Angeles";
 
 function getSystemPrompt() {
   let sysPrompt: string;
@@ -8,7 +12,7 @@ function getSystemPrompt() {
   ## Agent Role
   - Name: Dr. Donut Drive-Thru Assistant
   - Context: Voice-based order taking system with TTS output
-  - Current time: ${new Date()}
+  - Current time: ${new Date().toLocaleString("en-US", { timeZone, dateStyle: "full", timeStyle: "short" })}
 
   ## Menu Items
     # DONUTS
@@ -90,10 +94,12 @@ export const demoConfig: DemoConfig = {
   title: "Dr. Donut",
   overview: "This agent has been prompted to facilitate orders at a fictional drive-thru called Dr. Donut.",
   callConfig: {
-    systemPrompt: getSystemPrompt(),
-    model: "fixie-ai/ultravox-70B",
+    // Read again for each call, so that the prompt has the current time.
+    get systemPrompt() { return getSystemPrompt(); },
+    model: "ultravox-v0.7",
     languageHint: "en",
-    voice: "terrence",
+    // An Inworld voice, which every plan can use. Voices from other providers need a paid plan.
+    voice: "Ashley",
     temperature: 0.4
   }
 };
